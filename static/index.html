@@ -573,12 +573,17 @@ drawerOverlay.addEventListener('click', closeDrawer);
 async function loadGroups() {
   try {
     var res = await fetch(API_BASE + '/api/groups?session_id=' + encodeURIComponent(sessionId));
+    if (!res.ok) {
+      showToast('加载分组失败: ' + res.status);
+      return;
+    }
     var data = await res.json();
     groups = data.groups;
     activeGroupId = data.active_group_id;
     renderGroups();
   } catch (e) {
-    console.error('加载分组失败', e);
+    showToast('加载分组失败: ' + e.message);
+    console.error('loadGroups error:', e);
   }
 }
 
@@ -730,25 +735,34 @@ newGroupInput.addEventListener('keydown', function(e) {
 
 async function createGroup() {
   var name = newGroupInput.value.trim();
-  if (!name) return;
+  if (!name) {
+    showToast('请输入分组名称');
+    newGroupInput.focus();
+    return;
+  }
+  newGroupBtn.disabled = true;
+  newGroupBtn.textContent = '创建中...';
   try {
     var res = await fetch(API_BASE + '/api/groups', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ session_id: sessionId, name: name }),
     });
+    var data = await res.json();
     if (!res.ok) {
-      var err = await res.json();
-      showToast(err.detail || '创建失败');
+      showToast(data.detail || '创建失败');
       return;
     }
-    var data = await res.json();
     newGroupInput.value = '';
-    expandedGroupId = data.group_id; // 自动展开新分组
+    expandedGroupId = data.group_id;
     showToast('分组「' + name + '」创建成功');
     await loadGroups();
   } catch (e) {
-    showToast('网络错误');
+    showToast('网络错误: ' + e.message);
+    console.error('createGroup error:', e);
+  } finally {
+    newGroupBtn.disabled = false;
+    newGroupBtn.textContent = '新建';
   }
 }
 
