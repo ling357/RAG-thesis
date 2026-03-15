@@ -12,6 +12,8 @@
 
 from langchain_openai import OpenAIEmbeddings
 from langchain_community.vectorstores import FAISS
+from langchain_community.document_loaders import PyPDFLoader
+from document_loader import split_documents
 import os
 
 
@@ -61,4 +63,25 @@ def load_vectorstore(api_key: str, save_dir: str = "vectorstore") -> FAISS:
         save_dir, embeddings, allow_dangerous_deserialization=True
     )
     print(f"[OK] 已加载向量数据库 ({save_dir})")
+    return vectorstore
+
+
+def create_vectorstore_from_files(file_paths: list[str], api_key: str, save_dir: str | None = None) -> FAISS:
+    """从 PDF 文件路径列表构建 FAISS 向量库"""
+    all_documents = []
+    for path in file_paths:
+        loader = PyPDFLoader(path)
+        all_documents.extend(loader.load())
+
+    chunks = split_documents(all_documents)
+    embeddings = get_embedding_model(api_key)
+
+    print(f"正在为 {len(file_paths)} 个文件生成向量...")
+    vectorstore = FAISS.from_documents(chunks, embeddings)
+
+    if save_dir:
+        os.makedirs(save_dir, exist_ok=True)
+        vectorstore.save_local(save_dir)
+        print(f"[OK] 向量数据库已保存到 {save_dir}/")
+
     return vectorstore

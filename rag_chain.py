@@ -109,9 +109,10 @@ class SessionManager:
     """按 session_id 管理独立对话链，支持自动清理过期会话"""
 
     def __init__(self, vectorstore, api_key: str):
-        self.vectorstore = vectorstore
+        self.default_vectorstore = vectorstore
         self.api_key = api_key
         self._sessions: dict[str, dict] = {}  # {session_id: {"chain": ..., "last_active": ...}}
+        self._session_vectorstores: dict = {}  # {session_id: vectorstore}
         self._lock = threading.Lock()
 
     def get_chain(self, session_id: str):
@@ -121,10 +122,28 @@ class SessionManager:
             if session_id in self._sessions:
                 self._sessions[session_id]["last_active"] = now
                 return self._sessions[session_id]["chain"]
-            # 创建新的对话链（每个 session 独立的 memory）
-            chain = create_rag_chain(self.vectorstore, self.api_key)
+            # 使用 session 专属向量库（如有），否则用默认
+            vs = self._session_vectorstores.get(session_id, self.default_vectorstore)
+            chain = create_rag_chain(vs, self.api_key)
             self._sessions[session_id] = {"chain": chain, "last_active": now}
             return chain
+
+    def set_session_vectorstore(self, session_id: str, vectorstore):
+        """设置某个会话当前使用的向量库，并重建其 chain"""
+        with self._lock:
+            self._session_vectorstores[session_id] = vectorstore
+            # 重建 chain 以使用新的向量库
+            now = time.time()
+            chain = create_rag_chain(vectorstore, self.api_key)
+            self._sessions[session_id] = {"chain": chain, "last_active": now}
+
+    def reset_session_vectorstore(self, session_id: str):
+        """重置为默认向量库"""
+        with self._lock:
+            self._session_vectorstores.pop(session_id, None)
+            now = time.time()
+            chain = create_rag_chain(self.default_vectorstore, self.api_key)
+            self._sessions[session_id] = {"chain": chain, "last_active": now}
 
     def cleanup_expired(self):
         """清理超过 30 分钟未活跃的会话"""
@@ -136,6 +155,7 @@ class SessionManager:
             ]
             for sid in expired:
                 del self._sessions[sid]
+                self._session_vectorstores.pop(sid, None)
             if expired:
                 print(f"[清理] 已移除 {len(expired)} 个过期会话")
 

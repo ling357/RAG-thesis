@@ -21,12 +21,31 @@
   .header {
     background: #07c160;
     color: #fff;
-    text-align: center;
     padding: 14px 16px;
     font-size: 17px;
     font-weight: 600;
     flex-shrink: 0;
     position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .menu-btn {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 22px;
+    cursor: pointer;
+    padding: 0 8px 0 0;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .menu-btn:active { opacity: 0.7; }
+  .header-title {
+    flex: 1;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .header .status-dot {
     display: inline-block;
@@ -37,6 +56,205 @@
   }
   .header .status-dot.ready { background: #a0ffa0; }
   .header .status-dot.loading { background: #ffd000; }
+  .header-spacer { width: 30px; flex-shrink: 0; }
+
+  /* 侧边抽屉 */
+  .drawer-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 100;
+  }
+  .drawer-overlay.open { display: block; }
+  .drawer {
+    position: fixed;
+    top: 0; left: -300px; bottom: 0;
+    width: 300px;
+    background: #fff;
+    z-index: 101;
+    transition: left 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .drawer.open { left: 0; }
+  .drawer-header {
+    background: #07c160;
+    color: #fff;
+    padding: 14px 16px;
+    font-size: 16px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0;
+  }
+
+  /* 分组列表 */
+  .group-section-title {
+    font-size: 12px;
+    color: #999;
+    padding: 12px 16px 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .group-item {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .group-item:active { background: #f5f5f5; }
+  .group-item.active { background: #f0faf4; }
+  .group-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .group-name {
+    font-size: 15px;
+    color: #333;
+    font-weight: 500;
+  }
+  .group-item.active .group-name { color: #07c160; font-weight: 600; }
+  .group-check {
+    color: #07c160;
+    font-size: 16px;
+    font-weight: bold;
+  }
+  .group-meta {
+    font-size: 12px;
+    color: #999;
+    margin-top: 3px;
+  }
+  .group-badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 8px;
+    margin-left: 4px;
+  }
+  .badge-built { background: #e8f5e9; color: #2e7d32; }
+  .badge-building { background: #fff3e0; color: #e65100; }
+  .badge-pending { background: #f5f5f5; color: #999; }
+  .badge-error { background: #fce4ec; color: #c62828; }
+
+  /* 分组详情面板 */
+  .group-detail {
+    display: none;
+    padding: 12px 16px;
+    background: #fafafa;
+    border-bottom: 1px solid #eee;
+  }
+  .group-detail.show { display: block; }
+  .detail-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 8px;
+  }
+  .file-list {
+    list-style: none;
+    margin-bottom: 10px;
+  }
+  .file-list li {
+    font-size: 13px;
+    color: #666;
+    padding: 4px 0;
+    display: flex;
+    align-items: center;
+  }
+  .file-list li::before {
+    content: '';
+    display: inline-block;
+    width: 14px; height: 14px;
+    margin-right: 6px;
+    background: #e53935;
+    border-radius: 2px;
+    flex-shrink: 0;
+    font-size: 9px;
+    color: #fff;
+    text-align: center;
+    line-height: 14px;
+  }
+  .file-list .empty-hint {
+    color: #bbb;
+    font-style: italic;
+  }
+  .file-list .empty-hint::before { display: none; }
+
+  .detail-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .detail-btn {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    text-align: center;
+    transition: opacity 0.15s;
+  }
+  .detail-btn:active { opacity: 0.7; }
+  .detail-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-upload { background: #e3f2fd; color: #1565c0; }
+  .btn-build { background: #e8f5e9; color: #2e7d32; }
+  .btn-switch { background: #07c160; color: #fff; }
+  .btn-delete { background: #fce4ec; color: #c62828; }
+  .btn-building {
+    background: #fff3e0;
+    color: #e65100;
+    position: relative;
+  }
+
+  /* 新建分组 */
+  .new-group-bar {
+    padding: 12px 16px;
+    border-top: 1px solid #eee;
+    flex-shrink: 0;
+  }
+  .new-group-row {
+    display: flex;
+    gap: 8px;
+  }
+  .new-group-row input {
+    flex: 1;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 14px;
+    outline: none;
+  }
+  .new-group-row input:focus { border-color: #07c160; }
+  .new-group-row button {
+    background: #07c160;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .new-group-row button:active { background: #06a050; }
+
+  /* spinner */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid #e65100;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+    margin-right: 4px;
+  }
 
   /* 消息区域 */
   .messages {
@@ -183,13 +401,55 @@
     padding: 0 30px;
     line-height: 1.8;
   }
+
+  /* toast 提示 */
+  .toast {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.75);
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    z-index: 200;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
 
+<!-- 侧边抽屉 -->
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">分组管理</div>
+  <div class="drawer-body" id="drawerBody">
+    <div class="group-section-title">论文分组</div>
+    <div id="groupList"></div>
+    <div id="groupDetail" class="group-detail"></div>
+  </div>
+  <div class="new-group-bar">
+    <div class="new-group-row">
+      <input type="text" id="newGroupInput" placeholder="输入分组名称..." maxlength="30">
+      <button id="newGroupBtn">新建</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
 <div class="header">
-  <span class="status-dot loading" id="statusDot"></span>
-  RAG 论文问答助手
+  <button class="menu-btn" id="menuBtn">&#9776;</button>
+  <div class="header-title">
+    <span class="status-dot loading" id="statusDot"></span>
+    <span id="headerText">RAG 论文问答助手</span>
+  </div>
+  <div class="header-spacer"></div>
 </div>
 
 <div class="messages" id="messages">
@@ -205,6 +465,9 @@
   <button class="send-btn" id="sendBtn" disabled>发送</button>
 </div>
 
+<!-- 隐藏的文件选择器 -->
+<input type="file" id="fileInput" accept=".pdf" multiple style="display:none">
+
 <script>
 const API_BASE = '';
 const messagesEl = document.getElementById('messages');
@@ -212,8 +475,19 @@ const inputEl = document.getElementById('input');
 const sendBtn = document.getElementById('sendBtn');
 const statusDot = document.getElementById('statusDot');
 const welcomeEl = document.getElementById('welcome');
+const headerText = document.getElementById('headerText');
+const menuBtn = document.getElementById('menuBtn');
+const drawer = document.getElementById('drawer');
+const drawerOverlay = document.getElementById('drawerOverlay');
+const drawerBody = document.getElementById('drawerBody');
+const groupList = document.getElementById('groupList');
+const groupDetail = document.getElementById('groupDetail');
+const newGroupInput = document.getElementById('newGroupInput');
+const newGroupBtn = document.getElementById('newGroupBtn');
+const fileInput = document.getElementById('fileInput');
+const toastEl = document.getElementById('toast');
 
-// Session ID：首次打开生成，存 localStorage
+// Session ID
 let sessionId = localStorage.getItem('rag_session_id');
 if (!sessionId) {
   sessionId = crypto.randomUUID();
@@ -221,12 +495,338 @@ if (!sessionId) {
 }
 
 let sending = false;
+let groups = [];
+let activeGroupId = 'default';
+let selectedGroupId = null; // 当前在抽屉中展开查看的分组
+let buildPollTimer = null;
 
-// 检查系统状态
+// ==================== Toast ====================
+function showToast(msg, duration) {
+  duration = duration || 2000;
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  setTimeout(function() { toastEl.classList.remove('show'); }, duration);
+}
+
+// ==================== 抽屉 ====================
+function openDrawer() {
+  drawer.classList.add('open');
+  drawerOverlay.classList.add('open');
+  loadGroups();
+}
+function closeDrawer() {
+  drawer.classList.remove('open');
+  drawerOverlay.classList.remove('open');
+}
+menuBtn.addEventListener('click', openDrawer);
+drawerOverlay.addEventListener('click', closeDrawer);
+
+// ==================== 分组管理 ====================
+async function loadGroups() {
+  try {
+    var res = await fetch(API_BASE + '/api/groups?session_id=' + encodeURIComponent(sessionId));
+    var data = await res.json();
+    groups = data.groups;
+    activeGroupId = data.active_group_id;
+    renderGroupList();
+  } catch (e) {
+    console.error('加载分组失败', e);
+  }
+}
+
+function renderGroupList() {
+  var html = '';
+  for (var i = 0; i < groups.length; i++) {
+    var g = groups[i];
+    var isActive = g.id === activeGroupId;
+    var isSelected = g.id === selectedGroupId;
+
+    var badgeClass = 'badge-pending';
+    var badgeText = '未构建';
+    if (g.building) { badgeClass = 'badge-building'; badgeText = '构建中'; }
+    else if (g.built) { badgeClass = 'badge-built'; badgeText = '已构建'; }
+    else if (g.error) { badgeClass = 'badge-error'; badgeText = '构建失败'; }
+
+    html += '<div class="group-item' + (isActive ? ' active' : '') + '" data-gid="' + g.id + '">';
+    html += '<div class="group-item-header">';
+    html += '<span class="group-name">' + escHtml(g.name) + '</span>';
+    if (isActive) html += '<span class="group-check">&#10003;</span>';
+    html += '</div>';
+    html += '<div class="group-meta">';
+    html += g.file_count + ' 篇论文';
+    html += ' <span class="group-badge ' + badgeClass + '">';
+    if (g.building) html += '<span class="spinner"></span>';
+    html += badgeText + '</span>';
+    html += '</div>';
+    html += '</div>';
+  }
+  groupList.innerHTML = html;
+
+  // 绑定点击
+  var items = groupList.querySelectorAll('.group-item');
+  for (var j = 0; j < items.length; j++) {
+    items[j].addEventListener('click', onGroupClick);
+  }
+
+  // 如果有选中的分组，渲染详情
+  if (selectedGroupId) {
+    renderGroupDetail(selectedGroupId);
+  } else {
+    groupDetail.classList.remove('show');
+  }
+
+  updateHeaderTitle();
+}
+
+function onGroupClick(e) {
+  var el = e.currentTarget;
+  var gid = el.getAttribute('data-gid');
+  if (selectedGroupId === gid) {
+    selectedGroupId = null;
+    groupDetail.classList.remove('show');
+  } else {
+    selectedGroupId = gid;
+    renderGroupDetail(gid);
+  }
+}
+
+function renderGroupDetail(gid) {
+  var g = null;
+  for (var i = 0; i < groups.length; i++) {
+    if (groups[i].id === gid) { g = groups[i]; break; }
+  }
+  if (!g) { groupDetail.classList.remove('show'); return; }
+
+  var html = '<div class="detail-title">' + escHtml(g.name) + '</div>';
+
+  // 文件列表
+  html += '<ul class="file-list">';
+  if (g.files && g.files.length > 0) {
+    for (var j = 0; j < g.files.length; j++) {
+      html += '<li>' + escHtml(g.files[j]) + '</li>';
+    }
+  } else {
+    html += '<li class="empty-hint">暂无文件</li>';
+  }
+  html += '</ul>';
+
+  if (g.error) {
+    html += '<div style="color:#c62828;font-size:13px;margin-bottom:8px;">错误: ' + escHtml(g.error) + '</div>';
+  }
+
+  // 操作按钮
+  html += '<div class="detail-actions">';
+
+  if (!g.is_default) {
+    html += '<button class="detail-btn btn-upload" onclick="doUpload(\'' + gid + '\')">上传论文</button>';
+  }
+
+  if (g.building) {
+    html += '<button class="detail-btn btn-building" disabled><span class="spinner"></span> 正在构建...</button>';
+  } else if (!g.is_default) {
+    var buildLabel = g.built ? '重新构建向量库' : '构建向量库';
+    var buildDisabled = (!g.files || g.files.length === 0) ? ' disabled' : '';
+    html += '<button class="detail-btn btn-build" onclick="doBuild(\'' + gid + '\')"' + buildDisabled + '>' + buildLabel + '</button>';
+  }
+
+  if (g.id !== activeGroupId && g.built) {
+    html += '<button class="detail-btn btn-switch" onclick="doSelect(\'' + gid + '\')">切换到此分组</button>';
+  }
+  if (g.id === activeGroupId) {
+    html += '<button class="detail-btn btn-switch" disabled>当前使用中</button>';
+  }
+
+  if (!g.is_default) {
+    html += '<button class="detail-btn btn-delete" onclick="doDelete(\'' + gid + '\')">删除分组</button>';
+  }
+
+  html += '</div>';
+
+  groupDetail.innerHTML = html;
+  groupDetail.classList.add('show');
+}
+
+function updateHeaderTitle() {
+  var name = '默认论文';
+  for (var i = 0; i < groups.length; i++) {
+    if (groups[i].id === activeGroupId) {
+      name = groups[i].name;
+      break;
+    }
+  }
+  headerText.textContent = 'RAG 论文问答 \u00B7 ' + name;
+}
+
+// ==================== 新建分组 ====================
+newGroupBtn.addEventListener('click', createGroup);
+newGroupInput.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') createGroup();
+});
+
+async function createGroup() {
+  var name = newGroupInput.value.trim();
+  if (!name) return;
+  try {
+    var res = await fetch(API_BASE + '/api/groups', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: sessionId, name: name }),
+    });
+    if (!res.ok) {
+      var err = await res.json();
+      showToast(err.detail || '创建失败');
+      return;
+    }
+    newGroupInput.value = '';
+    showToast('分组创建成功');
+    await loadGroups();
+  } catch (e) {
+    showToast('网络错误');
+  }
+}
+
+// ==================== 上传论文 ====================
+var uploadTargetGroup = null;
+
+function doUpload(gid) {
+  uploadTargetGroup = gid;
+  fileInput.value = '';
+  fileInput.click();
+}
+
+fileInput.addEventListener('change', async function() {
+  if (!fileInput.files.length || !uploadTargetGroup) return;
+
+  if (fileInput.files.length > 5) {
+    showToast('单次最多上传 5 个文件');
+    return;
+  }
+
+  var formData = new FormData();
+  formData.append('session_id', sessionId);
+  formData.append('group_id', uploadTargetGroup);
+  for (var i = 0; i < fileInput.files.length; i++) {
+    formData.append('files', fileInput.files[i]);
+  }
+
+  showToast('上传中...');
+  try {
+    var res = await fetch(API_BASE + '/api/upload', {
+      method: 'POST',
+      body: formData,
+    });
+    if (!res.ok) {
+      var err = await res.json();
+      showToast(err.detail || '上传失败');
+      return;
+    }
+    var data = await res.json();
+    showToast('已上传 ' + data.uploaded_files.length + ' 个文件');
+    await loadGroups();
+    renderGroupDetail(uploadTargetGroup);
+  } catch (e) {
+    showToast('网络错误');
+  }
+});
+
+// ==================== 构建向量库 ====================
+async function doBuild(gid) {
+  try {
+    var res = await fetch(API_BASE + '/api/build', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: sessionId, group_id: gid }),
+    });
+    if (!res.ok) {
+      var err = await res.json();
+      showToast(err.detail || '构建失败');
+      return;
+    }
+    showToast('开始构建向量库...');
+    await loadGroups();
+    renderGroupDetail(gid);
+    // 轮询构建状态
+    startBuildPoll(gid);
+  } catch (e) {
+    showToast('网络错误');
+  }
+}
+
+function startBuildPoll(gid) {
+  if (buildPollTimer) clearInterval(buildPollTimer);
+  buildPollTimer = setInterval(async function() {
+    await loadGroups();
+    var g = null;
+    for (var i = 0; i < groups.length; i++) {
+      if (groups[i].id === gid) { g = groups[i]; break; }
+    }
+    if (!g || !g.building) {
+      clearInterval(buildPollTimer);
+      buildPollTimer = null;
+      if (g && g.built) {
+        showToast('向量库构建完成！已自动切换');
+        checkStatus();
+      } else if (g && g.error) {
+        showToast('构建失败: ' + g.error);
+      }
+      if (selectedGroupId === gid) renderGroupDetail(gid);
+    }
+  }, 2000);
+}
+
+// ==================== 切换分组 ====================
+async function doSelect(gid) {
+  try {
+    var res = await fetch(API_BASE + '/api/groups/select', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: sessionId, group_id: gid }),
+    });
+    if (!res.ok) {
+      var err = await res.json();
+      showToast(err.detail || '切换失败');
+      return;
+    }
+    var data = await res.json();
+    activeGroupId = data.active_group_id;
+    showToast('已切换到: ' + data.group_name);
+    await loadGroups();
+    closeDrawer();
+  } catch (e) {
+    showToast('网络错误');
+  }
+}
+
+// ==================== 删除分组 ====================
+async function doDelete(gid) {
+  var g = null;
+  for (var i = 0; i < groups.length; i++) {
+    if (groups[i].id === gid) { g = groups[i]; break; }
+  }
+  if (!confirm('确定删除分组「' + (g ? g.name : '') + '」？此操作不可撤销。')) return;
+
+  try {
+    var res = await fetch(API_BASE + '/api/groups/' + gid + '?session_id=' + encodeURIComponent(sessionId), {
+      method: 'DELETE',
+    });
+    if (!res.ok) {
+      var err = await res.json();
+      showToast(err.detail || '删除失败');
+      return;
+    }
+    selectedGroupId = null;
+    showToast('分组已删除');
+    await loadGroups();
+  } catch (e) {
+    showToast('网络错误');
+  }
+}
+
+// ==================== 系统状态 ====================
 async function checkStatus() {
   try {
-    const res = await fetch(API_BASE + '/api/status');
-    const data = await res.json();
+    var res = await fetch(API_BASE + '/api/status?session_id=' + encodeURIComponent(sessionId));
+    var data = await res.json();
     if (data.vectorstore_ready) {
       statusDot.className = 'status-dot ready';
       sendBtn.disabled = false;
@@ -234,20 +834,22 @@ async function checkStatus() {
       statusDot.className = 'status-dot loading';
       sendBtn.disabled = true;
     }
-  } catch {
+    if (data.active_group) {
+      headerText.textContent = 'RAG 论文问答 \u00B7 ' + data.active_group;
+    }
+  } catch (e) {
     statusDot.className = 'status-dot loading';
   }
 }
 checkStatus();
 
-// 自适应输入框高度
-inputEl.addEventListener('input', () => {
+// ==================== 聊天功能 ====================
+inputEl.addEventListener('input', function() {
   inputEl.style.height = 'auto';
   inputEl.style.height = Math.min(inputEl.scrollHeight, 100) + 'px';
 });
 
-// Enter 发送（Shift+Enter 换行）
-inputEl.addEventListener('keydown', (e) => {
+inputEl.addEventListener('keydown', function(e) {
   if (e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault();
     doSend();
@@ -257,52 +859,56 @@ inputEl.addEventListener('keydown', (e) => {
 sendBtn.addEventListener('click', doSend);
 
 function scrollToBottom() {
-  requestAnimationFrame(() => {
+  requestAnimationFrame(function() {
     messagesEl.scrollTop = messagesEl.scrollHeight;
   });
 }
 
+function escHtml(s) {
+  var div = document.createElement('div');
+  div.appendChild(document.createTextNode(s));
+  return div.innerHTML;
+}
+
 function addMessage(role, text, sources) {
-  // 隐藏欢迎语
   if (welcomeEl) welcomeEl.style.display = 'none';
 
-  const row = document.createElement('div');
+  var row = document.createElement('div');
   row.className = 'msg-row ' + role;
 
-  const avatar = document.createElement('div');
+  var avatar = document.createElement('div');
   avatar.className = 'avatar';
   avatar.textContent = role === 'user' ? '我' : 'AI';
 
-  const wrap = document.createElement('div');
+  var wrap = document.createElement('div');
   wrap.className = 'bubble-wrap';
 
-  const bubble = document.createElement('div');
+  var bubble = document.createElement('div');
   bubble.className = 'bubble';
   bubble.textContent = text;
 
   wrap.appendChild(bubble);
 
-  // 引用来源（AI 消息）
   if (role === 'ai' && sources && sources.length > 0) {
-    const toggle = document.createElement('div');
+    var toggle = document.createElement('div');
     toggle.className = 'sources-toggle';
-    toggle.textContent = '📖 查看引用来源 (' + sources.length + ')';
+    toggle.textContent = '查看引用来源 (' + sources.length + ')';
 
-    const list = document.createElement('div');
+    var list = document.createElement('div');
     list.className = 'sources-list';
-    sources.forEach((s, i) => {
-      const item = document.createElement('div');
+    sources.forEach(function(s, i) {
+      var item = document.createElement('div');
       item.className = 'source-item';
       item.innerHTML = '<span class="source-page">来源 ' + (i + 1) + ' (第' + s.page + '页)</span><br>' +
         s.content.replace(/</g, '&lt;').replace(/>/g, '&gt;');
       list.appendChild(item);
     });
 
-    toggle.addEventListener('click', () => {
+    toggle.addEventListener('click', function() {
       list.classList.toggle('show');
       toggle.textContent = list.classList.contains('show')
-        ? '📖 收起引用来源'
-        : '📖 查看引用来源 (' + sources.length + ')';
+        ? '收起引用来源'
+        : '查看引用来源 (' + sources.length + ')';
     });
 
     wrap.appendChild(toggle);
@@ -318,18 +924,18 @@ function addMessage(role, text, sources) {
 
 function addTyping() {
   if (welcomeEl) welcomeEl.style.display = 'none';
-  const row = document.createElement('div');
+  var row = document.createElement('div');
   row.className = 'msg-row ai';
   row.id = 'typing';
 
-  const avatar = document.createElement('div');
+  var avatar = document.createElement('div');
   avatar.className = 'avatar';
   avatar.textContent = 'AI';
 
-  const wrap = document.createElement('div');
+  var wrap = document.createElement('div');
   wrap.className = 'bubble-wrap';
 
-  const bubble = document.createElement('div');
+  var bubble = document.createElement('div');
   bubble.className = 'bubble';
   bubble.innerHTML = '<span class="typing-dots"><span></span><span></span><span></span></span>';
 
@@ -341,12 +947,12 @@ function addTyping() {
 }
 
 function removeTyping() {
-  const el = document.getElementById('typing');
+  var el = document.getElementById('typing');
   if (el) el.remove();
 }
 
 async function doSend() {
-  const text = inputEl.value.trim();
+  var text = inputEl.value.trim();
   if (!text || sending) return;
 
   sending = true;
@@ -358,12 +964,12 @@ async function doSend() {
   addTyping();
 
   try {
-    const res = await fetch(API_BASE + '/api/chat', {
+    var res = await fetch(API_BASE + '/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ question: text, session_id: sessionId }),
     });
-    const data = await res.json();
+    var data = await res.json();
     removeTyping();
     addMessage('ai', data.answer, data.sources);
   } catch (err) {
