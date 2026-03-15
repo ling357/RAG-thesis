@@ -171,6 +171,17 @@ class SelectGroupRequest(BaseModel):
     group_id: str
 
 
+class RenameGroupRequest(BaseModel):
+    session_id: str
+    name: str
+
+
+class DeleteFileRequest(BaseModel):
+    session_id: str
+    group_id: str
+    filename: str
+
+
 # ==================== API 接口 ====================
 
 @app.get("/")
@@ -295,6 +306,63 @@ async def delete_group(group_id: str, session_id: str = Query(...)):
 
     del ud.groups[group_id]
     return {"success": True}
+
+
+@app.put("/api/groups/{group_id}")
+async def rename_group(group_id: str, req: RenameGroupRequest):
+    """重命名分组"""
+    ud = get_or_create_user(req.session_id)
+
+    if group_id not in ud.groups:
+        raise HTTPException(404, "分组不存在")
+    if ud.groups[group_id].is_default:
+        raise HTTPException(400, "默认分组不可重命名")
+
+    name = req.name.strip()
+    if not name:
+        raise HTTPException(400, "分组名称不能为空")
+    if len(name) > 30:
+        raise HTTPException(400, "分组名称不能超过30个字符")
+
+    # 检查重名
+    for g in ud.groups.values():
+        if g.name == name and g.group_id != group_id:
+            raise HTTPException(400, f"分组 '{name}' 已存在")
+
+    ud.groups[group_id].name = name
+    return {"success": True, "name": name}
+
+
+@app.post("/api/groups/{group_id}/delete-file")
+async def delete_file(group_id: str, req: DeleteFileRequest):
+    """从分组中删除单个文件"""
+    ud = get_or_create_user(req.session_id)
+
+    if group_id not in ud.groups:
+        raise HTTPException(404, "分组不存在")
+
+    group = ud.groups[group_id]
+    if group.is_default:
+        raise HTTPException(400, "默认分组不可修改")
+
+    if req.filename not in group.files:
+        raise HTTPException(404, "文件不存在")
+
+    idx = group.files.index(req.filename)
+    group.files.pop(idx)
+    file_path = group.file_paths.pop(idx)
+
+    # 删除磁盘文件
+    if os.path.exists(file_path):
+        os.remove(file_path)
+
+    # 文件变了，标记需要重新构建
+    if group.built:
+        group.built = False
+        group.vectorstore = None
+        group.error = None
+
+    return {"success": True, "remaining_files": group.files}
 
 
 @app.post("/api/upload")
