@@ -28,6 +28,7 @@ def get_embedding_model(api_key: str) -> OpenAIEmbeddings:
         model="embedding-3",  # 智谱的 embedding 模型
         openai_api_key=api_key,
         openai_api_base="https://open.bigmodel.cn/api/paas/v4",
+        chunk_size=64,  # 智谱 API 单次最多 64 条文本
     )
     return embeddings
 
