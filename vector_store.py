@@ -33,6 +33,38 @@ def get_embedding_model(api_key: str) -> OpenAIEmbeddings:
     return embeddings
 
 
+EMBED_BATCH_SIZE = 32  # 手动分批大小，低于智谱 API 的 64 限制，留安全余量
+
+
+def _batch_build_faiss(chunks: list, embeddings) -> FAISS:
+    """
+    手动分批构建 FAISS，避免一次性传入过多文本触发 API 批量限制。
+    先用第一批创建 FAISS，后续批次逐步合并。
+    """
+    if not chunks:
+        raise ValueError("没有可用的文本块")
+
+    total = len(chunks)
+    print(f"共 {total} 个文本块，分批构建（每批 {EMBED_BATCH_SIZE} 条）...")
+
+    # 第一批：创建 FAISS
+    first_batch = chunks[:EMBED_BATCH_SIZE]
+    vectorstore = FAISS.from_documents(first_batch, embeddings)
+    print(f"  批次 1/{(total - 1) // EMBED_BATCH_SIZE + 1} 完成 ({len(first_batch)} 条)")
+
+    # 后续批次：逐批添加
+    for i in range(EMBED_BATCH_SIZE, total, EMBED_BATCH_SIZE):
+        batch = chunks[i:i + EMBED_BATCH_SIZE]
+        batch_vs = FAISS.from_documents(batch, embeddings)
+        vectorstore.merge_from(batch_vs)
+        batch_num = i // EMBED_BATCH_SIZE + 1
+        total_batches = (total - 1) // EMBED_BATCH_SIZE + 1
+        print(f"  批次 {batch_num}/{total_batches} 完成 ({len(batch)} 条)")
+
+    print(f"[OK] 全部 {total} 条文本块已构建完成")
+    return vectorstore
+
+
 def create_vectorstore(chunks: list, api_key: str, save_dir: str = "vectorstore") -> FAISS:
     """
     将文本块转为向量并存入 FAISS
@@ -45,7 +77,7 @@ def create_vectorstore(chunks: list, api_key: str, save_dir: str = "vectorstore"
     embeddings = get_embedding_model(api_key)
 
     print("正在生成向量并构建索引，请稍候...")
-    vectorstore = FAISS.from_documents(chunks, embeddings)
+    vectorstore = _batch_build_faiss(chunks, embeddings)
 
     # 保存到本地，避免重复计算
     vectorstore.save_local(save_dir)
@@ -78,7 +110,7 @@ def create_vectorstore_from_files(file_paths: list[str], api_key: str, save_dir:
     embeddings = get_embedding_model(api_key)
 
     print(f"正在为 {len(file_paths)} 个文件生成向量...")
-    vectorstore = FAISS.from_documents(chunks, embeddings)
+    vectorstore = _batch_build_faiss(chunks, embeddings)
 
     if save_dir:
         os.makedirs(save_dir, exist_ok=True)

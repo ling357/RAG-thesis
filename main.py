@@ -32,7 +32,7 @@ default_vectorstore = None  # 全局默认向量库引用
 # ==================== 分组管理数据结构 ====================
 
 UPLOAD_ROOT = os.path.join(tempfile.gettempdir(), "rag_uploads")
-MAX_FILE_SIZE = 20 * 1024 * 1024  # 20MB
+MAX_FILE_SIZE = 50 * 1024 * 1024  # 50MB
 MAX_FILES_PER_UPLOAD = 5
 DEFAULT_GROUP_ID = "default"
 DEFAULT_GROUP_NAME = "默认论文"
@@ -393,7 +393,7 @@ async def upload_files(
 
         content = await f.read()
         if len(content) > MAX_FILE_SIZE:
-            raise HTTPException(400, f"文件 {f.filename} 超过 20MB 限制")
+            raise HTTPException(400, f"文件 {f.filename} 超过 50MB 限制")
 
         save_path = os.path.join(group_dir, f.filename)
         with open(save_path, "wb") as fp:
